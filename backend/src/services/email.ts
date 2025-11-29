@@ -1,8 +1,19 @@
-import { Resend } from 'resend';
+import nodemailer from 'nodemailer';
 import crypto from 'crypto';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+// Initialize SMTP Transporter
+const transporter = nodemailer.createTransport({
+    host: process.env.SMTP_HOST || 'smtp.example.com',
+    port: parseInt(process.env.SMTP_PORT || '587'),
+    secure: process.env.SMTP_SECURE === 'true', // true for 465, false for other ports
+    auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS,
+    },
+});
+
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:5173';
+const EMAIL_FROM = process.env.SMTP_USER || 'noreply@domainscope.kerala.gov.in';
 
 // Generate 6-digit OTP
 export function generateOTP(): string {
@@ -18,23 +29,18 @@ export function generateResetToken(): string {
 export async function sendVerificationEmail(email: string, otp: string) {
     try {
         console.log('📧 Sending verification email to:', email, 'OTP:', otp);
-        const { data, error } = await resend.emails.send({
-            from: 'noreply@hello.satheesankoroth.in',
+        const info = await transporter.sendMail({
+            from: EMAIL_FROM,
             to: email,
             subject: 'Verify your DomainScope account',
             html: getVerificationEmailHTML(otp),
         });
 
-        if (error) {
-            console.error('Resend error:', error);
-            throw new Error(`Resend Error: ${error.message || 'Failed to send verification email'}`);
-        }
-
-        console.log('✅ Verification email sent:', data);
-        return data;
+        console.log('✅ Verification email sent:', info.messageId);
+        return info;
     } catch (error: any) {
         console.error('Email send error:', error);
-        throw error;
+        throw new Error(`SMTP Error: ${error.message || 'Failed to send verification email'}`);
     }
 }
 
@@ -43,46 +49,36 @@ export async function sendPasswordResetEmail(email: string, token: string) {
     const resetUrl = `${FRONTEND_URL}/reset-password/${token}`;
 
     try {
-        const { data, error } = await resend.emails.send({
-            from: 'noreply@hello.satheesankoroth.in',
+        const info = await transporter.sendMail({
+            from: EMAIL_FROM,
             to: email,
             subject: 'Reset your DomainScope password',
             html: getPasswordResetEmailHTML(resetUrl),
         });
 
-        if (error) {
-            console.error('Resend error:', error);
-            throw new Error('Failed to send password reset email');
-        }
-
-        console.log('✅ Password reset email sent:', data);
-        return data;
+        console.log('✅ Password reset email sent:', info.messageId);
+        return info;
     } catch (error: any) {
         console.error('Email send error:', error);
-        throw error;
+        throw new Error('Failed to send password reset email');
     }
 }
 
 // Send welcome email after verification
 export async function sendWelcomeEmail(email: string) {
     try {
-        const { data, error } = await resend.emails.send({
-            from: 'noreply@hello.satheesankoroth.in',
+        const info = await transporter.sendMail({
+            from: EMAIL_FROM,
             to: email,
             subject: 'Welcome to DomainScope! 🎉',
             html: getWelcomeEmailHTML(),
         });
 
-        if (error) {
-            console.error('Resend error:', error);
-            // Don't throw - welcome email is not critical
-            return null;
-        }
-
-        console.log('✅ Welcome email sent:', data);
-        return data;
+        console.log('✅ Welcome email sent:', info.messageId);
+        return info;
     } catch (error: any) {
         console.error('Welcome email error:', error);
+        // Don't throw - welcome email is not critical
         return null;
     }
 }

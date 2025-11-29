@@ -45,7 +45,23 @@ The application requires an in-memory data store for caching, session management
 **Information Required from KSDC:**
 *   Host/IP Address
 *   Port (Default: 6379)
+*   Port (Default: 6379)
 *   Password (if auth enabled)
+
+## 4. Email Services (SMTP Relay)
+
+Since external API calls (like Resend/SendGrid) might be blocked, we request an internal SMTP Relay for sending transactional emails (OTP, Alerts).
+
+| Component | Requirement | Notes |
+| :--- | :--- | :--- |
+| **Protocol** | SMTP / SMTPS | |
+| **Sender ID** | `noreply@domainscope.kerala.gov.in` | Or similar official ID |
+| **Throughput** | ~1000 emails/day | For user verification & alerts |
+
+**Information Required from KSDC:**
+*   SMTP Host (e.g., `relay.nic.in`)
+*   SMTP Port (25, 465, or 587)
+*   Username & Password (if auth required)
 
 ## 4. Network & Firewall Rules
 
@@ -82,3 +98,4 @@ The application needs to connect to external APIs for intelligence gathering. Pl
 2.  **SSH Access**: `__________________________`
 3.  **Database Credentials**: `postgresql://_______:_______@_______:5432/_______`
 4.  **Redis Credentials**: `redis://:_______@_______:6379`
+5.  **SMTP Credentials**: `Host: ______ Port: ____ User: ______ Pass: ______`

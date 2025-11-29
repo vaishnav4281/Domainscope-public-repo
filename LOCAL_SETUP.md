@@ -28,6 +28,13 @@ The backend is now a separate service in the `backend/` directory.
     REDIS_URL="redis://default:password@host:port" # Use the one you provided
     JWT_SECRET="your_super_secret_key"
     VT_API_KEY="your_virustotal_key"
+    
+    # SMTP Config (For Emails)
+    SMTP_HOST="smtp.ethereal.email" # Or your local SMTP
+    SMTP_PORT="587"
+    SMTP_USER="user@ethereal.email"
+    SMTP_PASS="pass"
+    
     PORT=3001
     ```
 

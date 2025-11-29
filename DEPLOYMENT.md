@@ -7,8 +7,9 @@ Welcome to the **DomainScope** deployment guide! This document is designed to be
 ## 📋 Table of Contents
 1. [Local Development Setup](#1-local-development-setup) (The Easy Way)
 2. [Production Deployment](#2-production-deployment) (Render & Docker)
-3. [Environment Variables](#3-environment-variables)
-4. [Troubleshooting](#4-troubleshooting)
+3. [KSDC / Government Deployment](#3-ksdc--government-deployment)
+4. [Environment Variables](#4-environment-variables)
+5. [Troubleshooting](#5-troubleshooting)
 
 ---
 
@@ -112,10 +113,30 @@ docker run -p 3001:3001 \
   -e JWT_SECRET="secret" \
   domainscope-backend
 ```
+```
+
+### 🏛️ Option C: KSDC / Government Deployment
+
+For deployment in the Kerala State Data Centre (KSDC), we have prepared specific scripts and documentation.
+
+1.  **Documentation**: Refer to the `documentation/` directory for:
+    *   `ksdc_migration_guide.md`: Step-by-step migration instructions.
+    *   `requirements.md`: Hardware and network specs.
+    *   `architecture.md`: System design.
+
+2.  **Automated Scripts**: Use the scripts in `deployment/`:
+    *   `./deployment/setup.sh`: Initial server setup.
+    *   `./deployment/deploy.sh`: Updates and restarts.
+    *   `./deployment/backup_db.sh`: Database backups.
+    *   `./deployment/setup_firewall.sh`: Security hardening.
+
+3.  **Configuration**:
+    *   Use `deployment/nginx.conf` for the web server.
+    *   Use `deployment/logrotate.conf` for log management.
 
 ---
 
-## 3. Environment Variables
+## 4. Environment Variables
 
 These are the keys you need to configure in your `.env` file or deployment platform.
 
@@ -124,13 +145,17 @@ These are the keys you need to configure in your `.env` file or deployment platf
 | `DATABASE_URL` | ✅ Yes | PostgreSQL connection string | `postgresql://user:pass@host:5432/db` |
 | `REDIS_URL` | ✅ Yes | Redis connection string | `redis://host:6379` |
 | `JWT_SECRET` | ✅ Yes | Secret key for signing session tokens | `my_super_secure_secret_123` |
+| `SMTP_HOST` | ✅ Yes | SMTP Server Host | `relay.nic.in` |
+| `SMTP_PORT` | ✅ Yes | SMTP Server Port | `587` |
+| `SMTP_USER` | ✅ Yes | SMTP Username | `noreply@gov.in` |
+| `SMTP_PASS` | ✅ Yes | SMTP Password | `secret` |
 | `VT_API_KEY` | ❌ No | VirusTotal API Key (for threat intel) | `abc12345...` |
 | `PORT` | ❌ No | Port for the backend server (default: 3001) | `3001` |
 | `NODE_ENV` | ❌ No | Environment mode (`development` or `production`) | `production` |
 
 ---
 
-## 4. Troubleshooting
+## 5. Troubleshooting
 
 **❌ Issue: "Prisma Client could not be initialized"**
 *   **Fix**: Run `npx prisma generate` in the `backend/` folder to regenerate the client.
