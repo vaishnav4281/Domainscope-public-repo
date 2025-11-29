@@ -61,10 +61,14 @@ nano .env
     *   Example: `postgresql://admin:pass123@10.0.0.5:5432/domainscope`
 *   **Redis**: Change `REDIS_URL`.
     *   Example: `redis://10.0.0.6:6379`
-*   **SMTP (Email)**: Fill in the SMTP details.
     *   `SMTP_HOST=relay.nic.in`
     *   `SMTP_USER=noreply@gov.in`
     *   `SMTP_PASS=your_password`
+*   **Rate Limiting (CRITICAL)**: Add these lines to enforce security:
+    *   `RATE_LIMIT_WINDOW_MS=900000` (15 minutes)
+    *   `RATE_LIMIT_MAX=500` (Strict limit for production)
+    *   `AUTH_RATE_LIMIT_WINDOW_MS=3600000` (1 hour)
+    *   `AUTH_RATE_LIMIT_MAX=10` (Strict limit for login attempts)
 
 **Save and Exit:**
 *   Press `Ctrl + O`, then `Enter` (to save).

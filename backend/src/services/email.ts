@@ -29,6 +29,13 @@ export function generateResetToken(): string {
 export async function sendVerificationEmail(email: string, otp: string) {
     try {
         console.log('📧 Sending verification email to:', email, 'OTP:', otp);
+
+        // Mock email sending if SMTP is not configured
+        if (!process.env.SMTP_HOST || process.env.SMTP_HOST === 'smtp.example.com') {
+            console.log('⚠️ SMTP not configured. Simulating email send...');
+            return { messageId: 'mock-verification-id' };
+        }
+
         const info = await transporter.sendMail({
             from: EMAIL_FROM,
             to: email,
@@ -49,6 +56,13 @@ export async function sendPasswordResetEmail(email: string, token: string) {
     const resetUrl = `${FRONTEND_URL}/reset-password/${token}`;
 
     try {
+        // Mock email sending if SMTP is not configured
+        if (!process.env.SMTP_HOST || process.env.SMTP_HOST === 'smtp.example.com') {
+            console.log('⚠️ SMTP not configured. Simulating email send...');
+            console.log('🔑 Password Reset Link:', resetUrl);
+            return { messageId: 'mock-reset-id' };
+        }
+
         const info = await transporter.sendMail({
             from: EMAIL_FROM,
             to: email,
@@ -67,6 +81,12 @@ export async function sendPasswordResetEmail(email: string, token: string) {
 // Send welcome email after verification
 export async function sendWelcomeEmail(email: string) {
     try {
+        // Mock email sending if SMTP is not configured
+        if (!process.env.SMTP_HOST || process.env.SMTP_HOST === 'smtp.example.com') {
+            console.log('⚠️ SMTP not configured. Simulating email send...');
+            return { messageId: 'mock-welcome-id' };
+        }
+
         const info = await transporter.sendMail({
             from: EMAIL_FROM,
             to: email,

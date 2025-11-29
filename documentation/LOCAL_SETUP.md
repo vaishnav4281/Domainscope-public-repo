@@ -1,4 +1,4 @@
-# 💻 Local Setup Guide (For Beginners)
+# 💻 Local Setup Guide 
 
 This guide will help you run **DomainScope** on your own computer (Laptop/PC) for testing and development.
 
@@ -20,11 +20,11 @@ This guide will help you run **DomainScope** on your own computer (Laptop/PC) fo
 1.  Open your terminal (Command Prompt / Terminal).
 2.  Run this command to download the project:
     ```bash
-    git clone https://github.com/vaishnav4281/Domain-scope.git
+    git clone https://github.com/vaishnav4281/Domainscope.git
     ```
 3.  Go into the folder:
     ```bash
-    cd Domain-scope
+    cd Domainscope
     ```
 
 ---
@@ -33,7 +33,15 @@ This guide will help you run **DomainScope** on your own computer (Laptop/PC) fo
 
 The "Backend" is the brain of the application.
 
-1.  **Go to backend folder**:
+1.  **Start the Database**:
+    *   We use Docker to run the database easily.
+    *   Run this command in the **root folder** (where `docker-compose.yml` is):
+        ```bash
+        docker compose up -d
+        ```
+    *   *Note: If you get a permission error, try `sudo docker compose up -d`.*
+
+2.  **Go to backend folder**:
     ```bash
     cd backend
     ```
@@ -50,12 +58,17 @@ The "Backend" is the brain of the application.
         # On Windows Command Prompt: copy .env.example .env
         ```
     *   Open `.env` in VS Code.
-    *   **Important**: If you are using Docker, you can usually keep the defaults. If not, update `DATABASE_URL` and `REDIS_URL`.
+    *   **Important**: If you are using the Docker setup above, the default `DATABASE_URL` and `REDIS_URL` in the file are already correct!
+    *   If you are NOT using Docker, you will need to update them to match your local Postgres installation.
+    example = DATABASE_URL="postgresql://postgres:postgres@localhost:5432/domainscope?schema=public"
+    example = REDIS_URL="redis://localhost:6379"
     *   **Email**: For local testing, we use a fake email service called "Ethereal". You don't need to change the SMTP settings for now, or you can use your own Gmail (search "Gmail App Password").
+    *   **Rate Limits**: The `.env` file now includes `RATE_LIMIT_MAX` and `AUTH_RATE_LIMIT_MAX`. They are set to high values (10000) by default so you don't get blocked while testing.
 
 4.  **Setup Database**:
     ```bash
     # This creates the tables in your database
+    # MAKE SURE you are in the 'backend' folder!
     npx prisma generate
     npx prisma db push
     ```
@@ -104,8 +117,16 @@ The "Frontend" is what you see in the browser.
 **"Command not found: npm"**
 > You didn't install Node.js. Go install it and restart your terminal.
 
-**"Connection refused (PostgreSQL/Redis)"**
+**"Connection refused (PostgreSQL/Redis)"**(For Beginners)
 > Your database is not running. Open Docker Desktop and make sure it's running, or start your local Postgres service.
 
 **"Prisma Client not initialized"**
 > You forgot to run `npx prisma generate` in the backend folder.
+
+**"Error: EMFILE: too many open files"**
+> This is a common issue on Linux. It means your system has a low limit on how many files can be "watched" for changes.
+> Run these commands to fix it:
+> ```bash
+> sudo sysctl fs.inotify.max_user_instances=1024
+> sudo sysctl fs.inotify.max_user_watches=524288
+> ```

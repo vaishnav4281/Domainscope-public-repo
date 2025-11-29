@@ -42,6 +42,9 @@ export default defineConfig(({ mode }) => {
 
   return {
     server: {
+      watch: {
+        ignored: ['**/node_modules/**', '**/dist/**', '**/.git/**', '**/backend/**'],
+      },
       host: "::",
       port: 8080,
       proxy: {

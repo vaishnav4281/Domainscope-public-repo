@@ -36,6 +36,7 @@ const resetPasswordSchema = z.object({
 });
 
 // Apply rate limiter to all auth routes
+// Apply rate limiter to all auth routes
 router.use(authRateLimiter);
 
 // Signup - Store in Redis and send OTP
