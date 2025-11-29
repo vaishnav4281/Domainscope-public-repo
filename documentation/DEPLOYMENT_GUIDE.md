@@ -1,6 +1,6 @@
 # 🏛️ KSDC Deployment Guide (Step-by-Step)
 
-This guide is written for **absolute beginners**. Follow these steps one by one to deploy the **DomainScope** application on the Kerala State Data Centre (KSDC) server.
+Follow these steps one by one to deploy the **DomainScope** application on the Kerala State Data Centre (KSDC) server.
 
 ---
 
@@ -31,7 +31,7 @@ We will download the code from GitHub to the `/var/www/domainscope` folder.
 cd /var/www
 
 # 2. Clone the repository (Download code)
-sudo git clone https://github.com/vaishnav4281/Domain-scope.git domainscope
+sudo git clone https://github.com/vaishnav4281/Domainscope.git domainscope
 
 # 3. Enter the project folder
 cd domainscope
