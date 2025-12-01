@@ -24,7 +24,9 @@ import BulkScannerCard from "@/components/BulkScannerCard";
 import ResultsPanel from "@/components/ResultsPanel";
 import MetascraperResults from "@/components/MetascraperResults";
 import VirusTotalResults from "@/components/VirusTotalResults";
+
 import SecurityIntelPanel from "@/components/SecurityIntelPanel";
+import SubdomainResults from "@/components/SubdomainResults";
 import { API_BASE_URL } from '../config';
 import Footer from '@/components/Footer';
 import {
@@ -62,6 +64,16 @@ const Dashboard = () => {
     const [results, setResults] = useState([]);
     const [metascraperResults, setMetascraperResults] = useState([]);
     const [virusTotalResults, setVirusTotalResults] = useState([]);
+    const [subdomainResults, setSubdomainResults] = useState<any>(null);
+
+    // Module Selection State
+    const [enabledModules, setEnabledModules] = useState({
+        core: true,
+        security: true,
+        subdomains: true,
+        virustotal: true,
+        metadata: true
+    });
 
     // Theme Toggle
     useEffect(() => {
@@ -142,6 +154,7 @@ const Dashboard = () => {
         setResults([]);
         setMetascraperResults([]);
         setVirusTotalResults([]);
+        setSubdomainResults(null);
     };
 
     // Result Handlers
@@ -160,6 +173,10 @@ const Dashboard = () => {
 
     const handleVirusTotalResults = (newResult: any) => {
         setVirusTotalResults(prev => [newResult, ...prev]);
+    };
+
+    const handleSubdomainResults = (newResult: any) => {
+        setSubdomainResults(newResult);
     };
 
     const handleBulkResults = (newResult: any) => {
@@ -368,13 +385,17 @@ const Dashboard = () => {
                                     onResults={handleSingleResults}
                                     onMetascraperResults={handleMetascraperResults}
                                     onVirusTotalResults={handleVirusTotalResults}
+                                    onSubdomainResults={handleSubdomainResults}
+                                    enabledModules={enabledModules}
+                                    setEnabledModules={setEnabledModules}
                                 />
                                 {results.length > 0 && (
                                     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-700">
-                                        <ResultsPanel results={results} vtSummaryByDomain={vtSummaryByDomain} />
-                                        <SecurityIntelPanel results={results as any} />
-                                        <VirusTotalResults results={virusTotalResults} />
-                                        <MetascraperResults results={metascraperResults} />
+                                        {enabledModules.core && <ResultsPanel results={results} vtSummaryByDomain={vtSummaryByDomain} />}
+                                        {enabledModules.security && <SecurityIntelPanel results={results as any} />}
+                                        {enabledModules.subdomains && <SubdomainResults results={subdomainResults} />}
+                                        {enabledModules.virustotal && <VirusTotalResults results={virusTotalResults} />}
+                                        {enabledModules.metadata && <MetascraperResults results={metascraperResults} />}
                                     </div>
                                 )}
                             </div>
@@ -387,14 +408,17 @@ const Dashboard = () => {
                                     onResults={handleBulkResults}
                                     onMetascraperResults={handleMetascraperResults}
                                     onVirusTotalResults={handleVirusTotalResults}
+                                    onSubdomainResults={handleSubdomainResults}
+                                    enabledModules={enabledModules}
+                                    setEnabledModules={setEnabledModules}
                                 />
                                 {results.length > 0 && (
                                     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-700">
-                                        <ResultsPanel results={results} vtSummaryByDomain={vtSummaryByDomain} />
-                                        {/* Show full details for Bulk Scan as well */}
-                                        <SecurityIntelPanel results={results as any} />
-                                        <VirusTotalResults results={virusTotalResults} />
-                                        <MetascraperResults results={metascraperResults} />
+                                        {enabledModules.core && <ResultsPanel results={results} vtSummaryByDomain={vtSummaryByDomain} />}
+                                        {enabledModules.security && <SecurityIntelPanel results={results as any} />}
+                                        {enabledModules.subdomains && <SubdomainResults results={subdomainResults} />}
+                                        {enabledModules.virustotal && <VirusTotalResults results={virusTotalResults} />}
+                                        {enabledModules.metadata && <MetascraperResults results={metascraperResults} />}
                                     </div>
                                 )}
                             </div>

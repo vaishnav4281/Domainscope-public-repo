@@ -14,10 +14,25 @@ interface DomainAnalysisCardProps {
   onResults: (result: any) => void;
   onMetascraperResults: (result: any) => void;
   onVirusTotalResults: (result: any) => void;
+  onSubdomainResults: (result: any) => void;
   onStartScan?: () => void;
+  enabledModules: {
+    core: boolean;
+    security: boolean;
+    subdomains: boolean;
+    virustotal: boolean;
+    metadata: boolean;
+  };
+  setEnabledModules: React.Dispatch<React.SetStateAction<{
+    core: boolean;
+    security: boolean;
+    subdomains: boolean;
+    virustotal: boolean;
+    metadata: boolean;
+  }>>;
 }
 
-const DomainAnalysisCard = ({ onResults, onMetascraperResults, onVirusTotalResults, onStartScan }: DomainAnalysisCardProps) => {
+const DomainAnalysisCard = ({ onResults, onMetascraperResults, onVirusTotalResults, onSubdomainResults, onStartScan, enabledModules, setEnabledModules }: DomainAnalysisCardProps) => {
   const [domain, setDomain] = useState("");
   const [isScanning, setIsScanning] = useState(false);
   const [isCoolingDown, setIsCoolingDown] = useState(false);
@@ -482,6 +497,23 @@ const DomainAnalysisCard = ({ onResults, onMetascraperResults, onVirusTotalResul
         onMetascraperResults({ id: Date.now() + 1, domain: sanitizedDomain, timestamp: new Date().toLocaleString(), error: errorMessage });
       }
     })();
+
+
+    // Kick off Subdomain Scan (Independent)
+    void (async () => {
+      try {
+        const subRes = await fetchWithTimeout(`${API_BASE_URL}/api/v1/scan/subdomain?domain=${encodeURIComponent(sanitizedDomain)}`, 20000);
+        if (subRes.ok) {
+          const subData = await subRes.json();
+          onSubdomainResults(subData);
+        } else {
+          onSubdomainResults({ error: 'Failed to fetch subdomains' });
+        }
+      } catch (e) {
+        console.warn('⚠️ Subdomain fetch failed:', e);
+        onSubdomainResults({ error: 'Subdomain scan timed out or failed' });
+      }
+    })();
   };
 
   return (
@@ -506,6 +538,58 @@ const DomainAnalysisCard = ({ onResults, onMetascraperResults, onVirusTotalResul
             onKeyDown={(e) => e.key === 'Enter' && !isScanning && !isCoolingDown && handleScan()}
             className="border-red-200 dark:border-blue-800 focus:border-red-500 dark:focus:border-blue-500 focus:ring-red-500/20 dark:focus:ring-blue-500/20 transition-all duration-300"
           />
+        </div>
+
+        {/* Module Selection */}
+        <div className="space-y-3">
+          <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">Select Modules to Scan</Label>
+          <div className="flex flex-wrap gap-3">
+            <label className="flex items-center space-x-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={enabledModules.core}
+                onChange={(e) => setEnabledModules(prev => ({ ...prev, core: e.target.checked }))}
+                className="w-4 h-4 rounded border-slate-300 text-red-600 focus:ring-red-500"
+              />
+              <span className="text-sm text-slate-700 dark:text-slate-300">Core Analysis</span>
+            </label>
+            <label className="flex items-center space-x-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={enabledModules.security}
+                onChange={(e) => setEnabledModules(prev => ({ ...prev, security: e.target.checked }))}
+                className="w-4 h-4 rounded border-slate-300 text-red-600 focus:ring-red-500"
+              />
+              <span className="text-sm text-slate-700 dark:text-slate-300">Security Intel</span>
+            </label>
+            <label className="flex items-center space-x-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={enabledModules.subdomains}
+                onChange={(e) => setEnabledModules(prev => ({ ...prev, subdomains: e.target.checked }))}
+                className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+              />
+              <span className="text-sm text-slate-700 dark:text-slate-300">Subdomains</span>
+            </label>
+            <label className="flex items-center space-x-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={enabledModules.virustotal}
+                onChange={(e) => setEnabledModules(prev => ({ ...prev, virustotal: e.target.checked }))}
+                className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+              />
+              <span className="text-sm text-slate-700 dark:text-slate-300">VirusTotal</span>
+            </label>
+            <label className="flex items-center space-x-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={enabledModules.metadata}
+                onChange={(e) => setEnabledModules(prev => ({ ...prev, metadata: e.target.checked }))}
+                className="w-4 h-4 rounded border-slate-300 text-purple-600 focus:ring-purple-500"
+              />
+              <span className="text-sm text-slate-700 dark:text-slate-300">Metadata</span>
+            </label>
+          </div>
         </div>
 
         <Button

@@ -5,6 +5,7 @@ import { getWhois } from '../services/whois.js';
 import { checkVirusTotal } from '../services/vt.js';
 import { checkIPQS } from '../services/ipqs.js';
 import { checkAbuseIPDB } from '../services/abuseipdb.js';
+import { checkCrtSh } from '../services/crtsh.js';
 import { scanQueue } from '../queues/scanQueue.js';
 import { authenticateToken } from '../middleware/auth.js';
 import type { AuthRequest } from '../middleware/auth.js';
@@ -72,6 +73,15 @@ router.get('/abuseipdb', async (req, res) => {
         return res.status(400).json({ error: 'Missing IP parameter' });
     }
     const result = await checkAbuseIPDB(ip);
+    res.json(result || {});
+});
+
+router.get('/subdomain', async (req, res) => {
+    const { domain } = req.query;
+    if (!domain || typeof domain !== 'string') {
+        return res.status(400).json({ error: 'Missing domain parameter' });
+    }
+    const result = await checkCrtSh(domain);
     res.json(result || {});
 });
 

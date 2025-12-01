@@ -24,10 +24,25 @@ interface BulkScannerCardProps {
   onResults: (result: any) => void;
   onMetascraperResults?: (result: any) => void;
   onVirusTotalResults?: (result: any) => void;
+  onSubdomainResults?: (result: any) => void;
   onStartScan?: () => void;
+  enabledModules: {
+    core: boolean;
+    security: boolean;
+    subdomains: boolean;
+    virustotal: boolean;
+    metadata: boolean;
+  };
+  setEnabledModules: React.Dispatch<React.SetStateAction<{
+    core: boolean;
+    security: boolean;
+    subdomains: boolean;
+    virustotal: boolean;
+    metadata: boolean;
+  }>>;
 }
 
-const BulkScannerCard = ({ onResults, onMetascraperResults, onVirusTotalResults, onStartScan }: BulkScannerCardProps) => {
+const BulkScannerCard = ({ onResults, onMetascraperResults, onVirusTotalResults, onSubdomainResults, onStartScan, enabledModules, setEnabledModules }: BulkScannerCardProps) => {
   const fetchWithTimeout = async (url: string, timeout = 5000) => {
     const controller = new AbortController();
     const id = setTimeout(() => controller.abort(), timeout);
@@ -44,7 +59,6 @@ const BulkScannerCard = ({ onResults, onMetascraperResults, onVirusTotalResults,
   const [domains, setDomains] = useState("");
   const [isScanning, setIsScanning] = useState(false);
   const [scanProgress, setScanProgress] = useState(0);
-  const [skipMetascraper, setSkipMetascraper] = useState(false); // Toggle for speed
   const { toast } = useToast();
 
   const BATCH_SIZE = 1; // Process 1 domain at a time to respect rate limits
@@ -128,7 +142,7 @@ const BulkScannerCard = ({ onResults, onMetascraperResults, onVirusTotalResults,
       let ipqs = null;
       let abuse = null;
 
-      if (validIp && ip !== '-') {
+      if (validIp && ip !== '-' && enabledModules.security) {
         const [ipqsResult, abuseResult] = await Promise.allSettled([
           fetchWithTimeout(`${API_BASE_URL}/api/v1/scan/ipqs?ip=${encodeURIComponent(ip)}`, 10000).then(r => r.ok ? r.json() : null),
           fetchWithTimeout(`${API_BASE_URL}/api/v1/scan/abuseipdb?ip=${encodeURIComponent(ip)}`, 10000).then(r => r.ok ? r.json() : null)
@@ -212,7 +226,7 @@ const BulkScannerCard = ({ onResults, onMetascraperResults, onVirusTotalResults,
       // OPTIMIZED: Metascraper & VirusTotal results with parallel CORS proxy
       // Await this to prevent flooding the network and ensure reliability
       await Promise.allSettled([
-        (onMetascraperResults && !skipMetascraper) ? (async () => {
+        (onMetascraperResults && enabledModules.metadata) ? (async () => {
           try {
             const targetUrl = `https://${domain}`;
             const metascraperResponse = await fetchThroughCorsProxy(targetUrl, { timeout: 5000, parallelAttempts: 3 });
@@ -333,7 +347,7 @@ const BulkScannerCard = ({ onResults, onMetascraperResults, onVirusTotalResults,
             onMetascraperResults({ id: baseId + 1, domain, timestamp: new Date().toLocaleString(), error: errorMsg });
           }
         })() : Promise.resolve(),
-        onVirusTotalResults ? (async () => {
+        onVirusTotalResults && enabledModules.virustotal ? (async () => {
           const virusTotalResult = {
             id: baseId + 2,
             domain,
@@ -372,6 +386,19 @@ const BulkScannerCard = ({ onResults, onMetascraperResults, onVirusTotalResults,
             })()
           };
           onVirusTotalResults(virusTotalResult);
+        })() : Promise.resolve(),
+        onSubdomainResults && enabledModules.subdomains ? (async () => {
+          try {
+            const subRes = await fetchWithTimeout(`${API_BASE_URL}/api/v1/scan/subdomain?domain=${encodeURIComponent(domain)}`, 20000);
+            if (subRes.ok) {
+              const subData = await subRes.json();
+              onSubdomainResults(subData);
+            } else {
+              onSubdomainResults({ error: 'Failed to fetch subdomains' });
+            }
+          } catch (e) {
+            onSubdomainResults({ error: 'Subdomain scan timed out or failed' });
+          }
         })() : Promise.resolve()
       ]);
     } catch (error: any) {
@@ -487,17 +514,56 @@ const BulkScannerCard = ({ onResults, onMetascraperResults, onVirusTotalResults,
           />
         </div>
 
-        <div className="flex items-center space-x-2 p-3 bg-blue-50 dark:bg-slate-800 rounded-lg border border-blue-200 dark:border-red-800">
-          <input
-            id="skip-metadata"
-            type="checkbox"
-            checked={skipMetascraper}
-            onChange={(e) => setSkipMetascraper(e.target.checked)}
-            className="w-4 h-4 rounded border-blue-300 text-blue-600 focus:ring-blue-500"
-          />
-          <Label htmlFor="skip-metadata" className="text-sm font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
-            ⚡ Speed Mode (Skip metadata scraping - 3-5x faster)
-          </Label>
+        {/* Module Selection */}
+        <div className="space-y-3">
+          <Label className="text-sm font-medium text-slate-700 dark:text-slate-300">Select Modules to Scan</Label>
+          <div className="flex flex-wrap gap-3">
+            <label className="flex items-center space-x-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={enabledModules.core}
+                onChange={(e) => setEnabledModules(prev => ({ ...prev, core: e.target.checked }))}
+                className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+              />
+              <span className="text-sm text-slate-700 dark:text-slate-300">Core Analysis</span>
+            </label>
+            <label className="flex items-center space-x-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={enabledModules.security}
+                onChange={(e) => setEnabledModules(prev => ({ ...prev, security: e.target.checked }))}
+                className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+              />
+              <span className="text-sm text-slate-700 dark:text-slate-300">Security Intel</span>
+            </label>
+            <label className="flex items-center space-x-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={enabledModules.subdomains}
+                onChange={(e) => setEnabledModules(prev => ({ ...prev, subdomains: e.target.checked }))}
+                className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+              />
+              <span className="text-sm text-slate-700 dark:text-slate-300">Subdomains</span>
+            </label>
+            <label className="flex items-center space-x-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={enabledModules.virustotal}
+                onChange={(e) => setEnabledModules(prev => ({ ...prev, virustotal: e.target.checked }))}
+                className="w-4 h-4 rounded border-slate-300 text-red-600 focus:ring-red-500"
+              />
+              <span className="text-sm text-slate-700 dark:text-slate-300">VirusTotal</span>
+            </label>
+            <label className="flex items-center space-x-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={enabledModules.metadata}
+                onChange={(e) => setEnabledModules(prev => ({ ...prev, metadata: e.target.checked }))}
+                className="w-4 h-4 rounded border-slate-300 text-purple-600 focus:ring-purple-500"
+              />
+              <span className="text-sm text-slate-700 dark:text-slate-300">Metadata</span>
+            </label>
+          </div>
         </div>
 
         {isScanning && (
