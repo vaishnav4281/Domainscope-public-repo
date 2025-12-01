@@ -80,6 +80,7 @@ The application needs to connect to external APIs for intelligence gathering. Pl
 | :--- | :--- | :--- |
 | `virustotal.com` | 443 | VirusTotal API |
 | `abuseipdb.com` | 443 | AbuseIPDB API |
+| `crt.sh` | 443 | Certificate Transparency Logs (Subdomains) |
 | `whois.iana.org` | 43 | WHOIS Lookups |
 | `*` (Wildcard) | 53 (UDP/TCP) | DNS Resolution (Google 8.8.8.8 / Cloudflare 1.1.1.1) |
 | `*` (Wildcard) | 43 (TCP) | WHOIS Servers (Various TLDs) |

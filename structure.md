@@ -83,6 +83,7 @@ Reusable UI components and feature-specific widgets.
 | **`DomainAnalysisCard.tsx`** | Displays WHOIS data and basic domain information. |
 | **`SecurityIntelPanel.tsx`** | Shows threat intelligence data (IPQS, AbuseIPDB, DNSBL). |
 | **`VirusTotalResults.tsx`** | Displays VirusTotal reputation and passive DNS data. |
+| **`SubdomainResults.tsx`** | Displays discovered subdomains from crt.sh with premium UI. |
 | **`MetascraperResults.tsx`** | Shows metadata extracted from the target website (title, logo, etc.). |
 | **`BulkScannerCard.tsx`** | Interface for uploading and managing bulk domain scans. |
 | **`ResultsPanel.tsx`** | A container component that organizes the analysis results. |
@@ -123,6 +124,7 @@ Business logic and external API integrations.
 | **`ipqs.ts`** | Integration with **IPQualityScore** for fraud and risk analysis. |
 | **`abuseipdb.ts`** | Integration with **AbuseIPDB** for IP abuse reports. |
 | **`dnsbl.ts`** | Checks IPs against **DNS Blacklists**. |
+| **`crtsh.ts`** | Integration with **crt.sh** for subdomain discovery. |
 | **`whois.ts`** | Performs WHOIS lookups and parses the data. |
 | **`email.ts`** | Handles sending emails (verification, welcome, password reset) using **Resend**. |
 

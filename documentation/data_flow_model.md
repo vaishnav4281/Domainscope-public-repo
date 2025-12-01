@@ -33,6 +33,7 @@ This document describes the flow of data through the DomainScope system, from us
     *   **Parallel Fetching**:
         *   **WHOIS**: Queries Port 43 or RDAP endpoints.
         *   **DNS**: Queries public DNS resolvers (Google/Cloudflare).
+        *   **Subdomains**: Queries crt.sh for certificate logs.
         *   **Threat Intel**: Calls VirusTotal, IPQS, AbuseIPDB APIs.
     *   **Aggregation**: Results are combined into a standardized JSON format.
 6.  **Storage**:

@@ -98,6 +98,7 @@
                 │ • VirusTotal          │
                 │ • WHOIS Servers       │
                 │ • DNSBL Providers     │
+                │ • crt.sh (Subdomains) │
                 └───────────────────────┘
 ```
 
@@ -248,7 +249,53 @@ const circuitBreakerOptions = {
 
 ---
 
-### 2. Distributed Caching Layer **★★★★★**
+### 2. Subdomain Discovery (Certificate Transparency) **★★★★★**
+**Pattern**: External Data Aggregation + Deduplication
+
+**Problem Statement**:
+Finding subdomains usually requires brute-forcing (slow, noisy) or expensive APIs. We need a fast, free, and comprehensive way to map a domain's attack surface.
+
+**Solution**:
+Leverage Certificate Transparency (CT) logs via `crt.sh`. Every SSL certificate issued is logged publicly. By querying these logs, we can find every subdomain that has ever had an SSL certificate.
+
+**Implementation**:
+- **Source**: `crt.sh` API (PostgreSQL interface)
+- **Processing**:
+  - Fetch raw certificate data
+  - Extract Common Name (CN) and SANs (Subject Alternative Names)
+  - Deduplicate entries (wildcards, duplicates)
+  - Filter out irrelevant records
+- **Caching**: 24-hour Redis cache to respect rate limits and improve speed.
+
+**Benefits**:
+- 🔍 **Comprehensive**: Finds subdomains that aren't in wordlists.
+- 🚀 **Fast**: No DNS brute-forcing required.
+- 💰 **Free**: Uses public transparency logs.
+
+---
+
+### 3. Modular Scan Engine **★★★★☆**
+**Pattern**: Feature Flags / Strategy Pattern
+
+**Problem Statement**:
+Users don't always need every scan module. Running everything wastes API quota (VirusTotal, IPQS) and time.
+
+**Solution**:
+A granular module selection system that allows users to toggle specific scan components.
+
+**Features**:
+- **Core Analysis**: DNS + WHOIS (Essential)
+- **Security Intel**: IPQS + AbuseIPDB (Threat checks)
+- **Subdomains**: crt.sh discovery
+- **VirusTotal**: Reputation + Passive DNS
+- **Metadata**: Web scraping
+
+**Optimization**:
+The backend and frontend are decoupled. Disabling a module in the UI prevents the backend from even initiating that specific API call, saving resources and reducing latency.
+
+---
+
+### 4. Distributed Caching Layer **★★★★★**
 **Pattern**: Cache-Aside (Lazy Loading) + Write-Through
 
 **Architecture**:
@@ -356,7 +403,7 @@ async function lookupWHOIS(domain: string) {
 
 ---
 
-### 3. Asynchronous Job Queue (BullMQ) **★★★★★**
+### 5. Asynchronous Job Queue (BullMQ) **★★★★★**
 **Pattern**: Producer-Consumer + Worker Pool
 
 **Architecture**:
@@ -393,9 +440,7 @@ async function lookupWHOIS(domain: string) {
 │  │Scan    │ │Scan    │ │Scan    │ │Scan    │             │
 │  └───┬────┘ └───┬────┘ └───┬────┘ └───┬────┘             │
 │      │          │          │          │                   │
-│      └──────────┴──────────┴──────────┘                   │
-│                 │                                          │
-│                 ▼                                          │
+│      ▼          ▼          ▼          ▼                   │
 │  ┌───────────────────────────┐                            │
 │  │  Results Storage          │                            │
 │  ├───────────────────────────┤                            │
@@ -445,7 +490,7 @@ Queue Depth Thresholds:
 
 ---
 
-### 4. OpenTelemetry & Observability **★★★★★**
+### 6. OpenTelemetry & Observability **★★★★★**
 **Industry Standard**: OpenTelemetry (CNCF Project)
 
 **Three Pillars of Observability**:
@@ -516,7 +561,7 @@ queue_jobs_active{queue_name="scan"} 12
 
 ---
 
-### 5. SLO/SLA Tracking (Google SRE Methodology) **★★★★★**
+### 7. SLO/SLA Tracking (Google SRE Methodology) **★★★★★**
 
 **Service Level Objectives**:
 ```

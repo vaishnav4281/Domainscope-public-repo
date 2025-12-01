@@ -44,6 +44,7 @@ graph TD
         WHOIS["📜 WHOIS Servers"]:::ext
         IPQS["🕵️ IP Quality Score"]:::ext
         DNS["🗺️ DNS Resolvers"]:::ext
+        CRT["🔍 crt.sh (Subdomains)"]:::ext
     end
 
     %% Connections
@@ -61,6 +62,7 @@ graph TD
     Worker -->|Query| WHOIS
     Worker -->|Analyze| IPQS
     Worker -->|Resolve| DNS
+    Worker -->|Discover| CRT
     
     Worker -->|Persist Result| DB
     Worker -->|Update Cache| Redis
@@ -85,7 +87,7 @@ graph TD
 *   **Technology**: Node.js, BullMQ (Redis-based queues).
 *   **Responsibility**:
     *   Executes long-running tasks asynchronously.
-    *   Fetches data from multiple external sources (WHOIS, DNS, Threat Intel) in parallel.
+    *   Fetches data from multiple external sources (WHOIS, DNS, Threat Intel, Subdomains) in parallel.
     *   Aggregates results and updates the database.
     *   Handles retries and failures (Dead Letter Queues).
 
