@@ -210,6 +210,18 @@ Going beyond basic WHOIS, DomainScope integrates multiple top-tier security engi
 *   **VPN/Proxy/Tor Detection:** Instantly identify anonymous infrastructure.
 *   **DNSBL Checks:** Cross-reference IPs against Spamhaus, SpamCop, SORBS, and Barracuda.
 
+### 🔍 Subdomain Discovery
+Automatically discover subdomains associated with any target domain:
+*   **Certificate Transparency Logs:** Uses crt.sh API to find all subdomains with SSL certificates.
+*   **Smart Caching:** 24-hour Redis caching respects rate limits and improves performance.
+*   **Premium UI:** Clean, modern interface with direct links to each subdomain.
+
+### ⚙️ Customizable Module Selection
+Choose exactly which intelligence modules to run and display:
+*   **Granular Control:** Toggle Core Analysis, Security Intel, Subdomains, VirusTotal, and Metadata individually.
+*   **API Optimization:** Disabled modules are not fetched, saving API quota and improving speed.
+*   **Flexible Workflows:** Customize scans based on your specific investigation needs.
+
 ### 🌗 Adaptive UI
 Designed for any environment.
 *   **Dark/Light Mode:** Seamlessly switches based on system preference or user toggle.
@@ -279,6 +291,7 @@ Every scan produces clean, structured, and insightful domain intelligence — cr
 * 🪪 **WHOIS details:** Registrar, dates, and contact info.
 * 🌐 **DNS records:** A, MX, NS, TXT, and CNAME records.
 * 📜 **Passive DNS:** Historical IP resolutions and domain associations.
+* 🔍 **Subdomain Discovery:** All subdomains found via Certificate Transparency logs.
 * 🛰️ **IP & ASN data:** Geolocation, ISP, and organization details.
 * 🔥 **Threat scores:** Real-time checks via VirusTotal, IPQS, and AbuseIPDB.
 * 🛡️ **Security Signals:** VPN/Proxy/Tor detection and DNSBL status.

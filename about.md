@@ -41,26 +41,44 @@ DomainScope is a comprehensive domain intelligence and OSINT platform designed t
     *   `metascraper-url`
     *   `metascraper-lang`
 
-### 5. Bulk Scanning
+### 5. Subdomain Discovery
+*   **Feature**: Automatically finds all subdomains associated with a target domain using Certificate Transparency logs.
+*   **Provider/Library**: `crt.sh` API (Free, no API key required).
+*   **Implementation**: Backend service (`backend/src/services/crtsh.ts`) that fetches and deduplicates subdomain data.
+*   **Optimization**: 24-hour Redis caching to respect rate limits (~5 requests/minute).
+*   **UI**: Premium Blue/Cyan themed component (`src/components/SubdomainResults.tsx`) with direct links to each subdomain.
+
+### 6. Customizable Module Selection
+*   **Feature**: Allows users to toggle which intelligence modules to run and display.
+*   **Modules Available**:
+    *   Core Analysis (DNS + WHOIS)
+    *   Security Intelligence (IPQS + AbuseIPDB)
+    *   Subdomain Discovery
+    *   VirusTotal Integration
+    *   Metadata Extraction
+*   **Implementation**: State management in `Dashboard.tsx` with conditional rendering and fetching.
+*   **Benefit**: Saves API quota by only fetching enabled modules, and improves UI clarity.
+
+### 7. Bulk Scanning
 *   **Feature**: Allows users to upload lists of domains for parallel processing.
 *   **Implementation**:
     *   **Queue System**: **BullMQ** (Redis-backed job queue) manages the workload.
     *   **Concurrency**: Workers process multiple domains in parallel.
     *   **State Management**: Real-time progress tracking via polling/sockets.
 
-### 6. Export & Reporting
+### 8. Export & Reporting
 *   **Feature**: Download scan results and history as CSV.
 *   **Library**: `json2csv` (NPM Package).
 *   **Details**: Exports include all analyzed fields, including the newly added **Passive DNS** column.
 
-### 7. Authentication & User Management
+### 9. Authentication & User Management
 *   **Feature**: Secure user signup, login, password reset, and session management.
 *   **Technologies**:
     *   **JWT (JSON Web Tokens)**: Stateless authentication.
     *   **Bcryptjs**: Password hashing.
     *   **Resend**: Email delivery service for verification and password resets (`backend/src/services/email.ts`).
 
-### 8. Security Architecture 🛡️
+### 10. Security Architecture 🛡️
 *   **Feature**: Enterprise-grade security hardening to protect against attacks.
 *   **Implementation**:
     *   **Rate Limiting**:
@@ -102,4 +120,5 @@ DomainScope is a comprehensive domain intelligence and OSINT platform designed t
 | **VirusTotal** | Domain reputation & Passive DNS | `backend/src/services/vt.ts` |
 | **IPQualityScore** | VPN/Proxy detection & Fraud Score | `backend/src/services/ipqs.ts` |
 | **AbuseIPDB** | IP Abuse Reporting | `backend/src/services/abuseipdb.ts` |
+| **crt.sh** | Subdomain Discovery via Certificate Transparency | `backend/src/services/crtsh.ts` |
 | **Resend** | Transactional Emails | `backend/src/services/email.ts` |
