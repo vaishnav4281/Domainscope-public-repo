@@ -6,8 +6,7 @@
 <b>DomainScope</b> brings together clarity, speed, and smart engineering into one smooth experience. It collects WHOIS data, DNS records, IP details, threat signals, hosting info, and metadata, all inside a clean and easy-to-use interface. Behind the scenes, it runs on distributed workers, fast caching, efficient data structures, reliable fallbacks, and full observability to keep everything fast, stable, and accurate. A modern and intelligent OSINT platform built for quick, hassle-free insights.
 
 # 🎨 UI Showcase
-
-<img width="1440" height="1024" alt="image" src="https://github.com/user-attachments/assets/4739db34-ce64-4d71-af92-45b47a9a3d6a" />
+<img width="1500" height="1000" alt="domainscope" src="https://github.com/user-attachments/assets/2e6ded7f-06c1-45e0-baa1-e033796448b7" />
 
 # 🏗️ System Architecture
 ### High-Level Architecture
@@ -64,7 +63,14 @@
                 ├───────────────────────┤
                 │ • VirusTotal          │
                 │ • WHOIS Servers       │
+                │ • ProxyCheck.io       │
                 │ • DNSBL Providers     │
+                │ • Google Safe Browse  │
+                │ • URLScan (+Related)  │
+                │ • AlienVault OTX      │
+                │ • Wayback Machine     │
+                │ • IP2Location         │
+                │ • Screenshots     │
                 └───────────────────────┘
 ```
 
@@ -126,6 +132,7 @@ erDiagram
     ScanHistory {
         int id PK
         string target
+        string type
         json result
         datetime createdAt
         int userId FK
@@ -183,7 +190,7 @@ When a user enters **example.com**, here's the journey:
 2. 🧠 **Bloom Filter** — Quick “have we seen this before?” lookup.
 3. ⚡ **Redis** — Instant result if cached.
 4. 📬 **Queue** — If new, the domain is pushed to background workers.
-5. 🏗️ **Workers** — Fetch WHOIS, DNS, IP, threat intel, metadata.
+5. 🏗️ **Workers** — Fetch WHOIS, DNS, IP, threat intel, metadata, TLS handshake, connection diagnostics, HTTP redirects, HTML structure, and external dependencies.
 6. 🔌 **Circuit Breaker** — Protects the system from failing upstreams.
 7. 💾 **Database + Cache** — Results stored for reuse.
 8. 🎨 **UI** — Displays a clean, friendly summary.
@@ -200,13 +207,14 @@ Process hundreds of domains in parallel. Simply paste a list of domains, and Dom
 
 ### 🗂️ Smart History & Management
 Never lose track of your investigations. Every scan is automatically saved to your secure history.
-*   **Auto-Save:** Instant persistence of all scan results.
-*   **One-Click Export:** Download your entire history as a CSV report.
+*   **Auto-Save:** Instant persistence of single scans, bulk runs, and Related Sites lookups.
+*   **Scan Type Tags:** Each history entry is labeled **Single Scan**, **Bulk Scan**, or **Related Sites**.
+*   **One-Click Export:** Download your entire history as a CSV report (includes a Type column).
 *   **Easy Management:** View, search, or clear your history with a simple UI.
 
 ### 🛡️ Advanced Threat Intelligence
 Going beyond basic WHOIS, DomainScope integrates multiple top-tier security engines:
-*   **IPQS & AbuseIPDB:** Real-time fraud scores and abuse reporting.
+*   **IPInfo, ProxyCheck.io & AbuseIPDB:** Real-time fraud scores and abuse reporting.
 *   **VPN/Proxy/Tor Detection:** Instantly identify anonymous infrastructure.
 *   **DNSBL Checks:** Cross-reference IPs against Spamhaus, SpamCop, SORBS, and Barracuda.
 
@@ -218,14 +226,40 @@ Automatically discover subdomains associated with any target domain:
 
 ### ⚙️ Customizable Module Selection
 Choose exactly which intelligence modules to run and display:
-*   **Granular Control:** Toggle Core Analysis, Security Intel, Subdomains, VirusTotal, and Metadata individually.
+*   **Granular Control:** Toggle individual modules per scanner — the Single scanner shows all except **Screenshot** (always on), and the Bulk scanner shows all except **Summary** and **Screenshot** (always on): Core Analysis, Security Intel, Subdomains, VirusTotal, Metadata, Extended DNS, Email Security, SSL Analysis, HTTP Headers, Threat Intel, Wayback Machine, TLS Handshake, Connection Diagnostics, HTTP Redirects, HTML Structure, External Dependencies, and Technology Ecosystem.
 *   **API Optimization:** Disabled modules are not fetched, saving API quota and improving speed.
 *   **Flexible Workflows:** Customize scans based on your specific investigation needs.
+
+### 🔗 Network & Protocol Analysis
+Deep network-level intelligence for comprehensive domain profiling:
+*   **TLS Handshake:** Inspects TLS protocol versions, cipher suites, certificate chains, and negotiated security parameters.
+*   **Connection Diagnostics:** Measures network latency, traces routing paths, and validates end-to-end connectivity.
+*   **HTTP Redirect Analysis:** Maps complete redirect chains, detects loops, and measures redirect latency.
+*   **HTML Structure Analysis:** Parses DOM hierarchy, heading structures, form elements, and accessibility compliance.
+*   **External Dependency Scanning:** Inventories all third-party scripts, stylesheets, CDNs, and detects supply chain risks.
 
 ### 🌗 Adaptive UI
 Designed for any environment.
 *   **Dark/Light Mode:** Seamlessly switches based on system preference or user toggle.
 *   **Responsive Design:** Perfect experience on desktop, tablet, or mobile.
+
+### 🖼️ Webpage Screenshot
+A medium, high-quality live preview of the target site, embedded in the **Security Summary** card between the summary text and the detailed check tiles — a quick way to visually confirm a phishing page without scrolling.
+*   **Presentation:** Rendered as a polished browser-chrome card (traffic dots, URL bar, LIVE badge) in 16:9 — easy to read at a glance.
+*   **Module Toggle:** Always on — rendered automatically for every single scan (no checkbox).
+*   **Reliable & Fast:** Microlink screenshots primary (real 1280px+ PNGs, session-cached to spare its 25/hr quota), automatic thum.io fallback, then Google favicon last resort — `referrerPolicy="no-referrer"` avoids hotlink blocking.
+*   **Zero Backend Dependency:** Rendered directly in the browser.
+*   **Single Scan Only:** Not part of the Bulk Scanner flow.
+
+### 🔗 Related Sites Finder
+Given a target domain, instantly surfaces **related, phishing-mirror, and shared-infrastructure** websites so LEA and analysts can map out an entire infrastructure. A dedicated **Related Sites** tab sits between Bulk Scanner and Scan History. Results are **URLs + native screenshots**, nothing else. Results are boosted by brand-keyword matching (`page.url:`/`page.title:` on the extracted brand term), so lookalikes that embed the brand in their domain, path, or page title are caught too, with a handoff link into URLScan.io's own archive search. Each lookup is also saved to **Scan History** (tagged **Related Sites**).
+*   **Zero Generation:** Nothing is generated or probed — the feature only runs **read-only queries** against the free URLScan.io search archive (no API key, no variable cost).
+*   **Technically Related:** Pages that embed, contact, or host the target (`domain:` search) — e.g. sites loading a target's payment SDK or checkout page.
+*   **Same-Domain Surface:** The target's own URLs as scanned by the community (`page.domain:` search) — reveals active phishing/login pages.
+*   **Whole-Archive Coverage:** No date filter — the entire URLScan archive is searched (a 30-day lookback was hiding most results), then results are sorted most-recently-scanned first so live pages surface at the top.
+*   **Built-in Screenshots:** Every result carries a hotlinkable URLScan screenshot PNG.
+*   **Fixed Cost:** Always exactly 2 search calls per lookup, cached in Redis for 6 hours — repeat lookups cost zero.
+*   **Analyze Deep-Dive:** One click jumps into Single Scan with the domain prefilled.
 
 # 🧩 Production-Ready Engineering
 
@@ -269,6 +303,7 @@ We implement a dual-layer rate limiting strategy to balance user experience with
 
 ### 🔐 Core Security Features
 *   **CDN & Headers:** CloudFlare protection + Helmet for secure HTTP headers.
+*   **Bot Protection:** Cloudflare **Turnstile** CAPTCHA on Signup and Login — the widget is loaded client-side and its token is verified server-side against `challenges.cloudflare.com` before auth proceeds. Skips gracefully when no `TURNSTILE_SECRET_KEY`/`TURNSTILE_SITE_KEY` is configured.
 *   **Authentication:** JWT sessions, bcrypt password hashing, and API keys.
 *   **Anti-Enumeration:** Login and Forgot Password endpoints return generic responses to prevent user harvesting.
 *   **Input Hygiene:** Zod validation, HPP (Parameter Pollution) protection, and Body Size limiting (10kb).
@@ -289,26 +324,50 @@ DomainScope is fully observable — you can understand what's happening, where i
 Every scan produces clean, structured, and insightful domain intelligence — crafted for analysts, researchers, and automated pipelines. 📦✨ The results are easy to understand, nicely formatted, and ready to export.
 
 * 🪪 **WHOIS details:** Registrar, dates, and contact info.
-* 🌐 **DNS records:** A, MX, NS, TXT, and CNAME records.
+* 🌐 **DNS records:** A, AAAA, MX, NS, TXT, CNAME, SOA, CAA, and PTR (Reverse DNS).
+* 📧 **Email Security:** SPF, DKIM, DMARC, BIMI validation with deliverability scoring.
+* 🔒 **SSL/TLS Analysis:** Certificate details, chain validation, security grading, expiry warnings.
+* 🛡️ **HTTP Security:** HSTS, CSP, X-Frame-Options, and comprehensive header analysis.
 * 📜 **Passive DNS:** Historical IP resolutions and domain associations.
 * 🔍 **Subdomain Discovery:** All subdomains found via Certificate Transparency logs.
 * 🛰️ **IP & ASN data:** Geolocation, ISP, and organization details.
-* 🔥 **Threat scores:** Real-time checks via VirusTotal, IPQS, and AbuseIPDB.
+* 🔥 **Threat Intelligence:** Real-time checks via VirusTotal, Google Safe Browsing, URLScan.io, AlienVault OTX.
+* 🕰️ **Historical Data:** Wayback Machine snapshots showing domain evolution over time.
 * 🛡️ **Security Signals:** VPN/Proxy/Tor detection and DNSBL status.
 * 🏷️ **Domain metadata:** Tech stack, hosting info, and site description.
+* 🔗 **TLS Handshake:** Deep TLS protocol inspection, cipher suite analysis, and protocol version detection.
+* 🌐 **Connection Diagnostics:** Network-level diagnostics including latency, routing, and connectivity analysis.
+* ↗️ **HTTP Redirects:** Full redirect chain mapping with status codes, latency, and loop detection.
+* 🏗️ **HTML Structure:** DOM analysis, heading hierarchy, form detection, and accessibility audit.
+* 📦 **External Dependencies:** Third-party resource inventory, CDN detection, and supply chain risk analysis.
+* 🔧 **Technology Ecosystem:** Framework, library, CMS, CDN, analytics tool, and security header detection via HTML/header fingerprinting.
+* 📸 **Webpage Screenshot:** Medium live preview inside the Security Summary (below summary text, above check tiles; Microlink + thum.io fallback).
+* 🔗 **Related Sites Finder:** Lookalike, phishing-mirror, and shared-infrastructure discovery via read-only URLScan.io archive queries (direct + brand-keyword matching, URLs + screenshots, live-only by scan recency).
 * 📤 **Bulk exports:** Full CSV reports for larger workflows.
 
 Clear, actionable, and beautifully organized.
 
 # ⚔️ Comparison Table
 
-Here is an improved, clean, and accurate comparison table—benchmarking DomainScope against real OSINT tools like **WhoisXML**, **ViewDNS**, **DNSDumpster**, and **IPQualityScore**.
+Here is an improved, clean, and accurate comparison table—benchmarking DomainScope against real OSINT tools like **WhoisXML**, **ViewDNS**, **DNSDumpster**, and **IPInfo**.
 
 | Feature                  | Typical Tools (WhoisXML, ViewDNS, DNSDumpster) | **DomainScope**                                         |
 | ------------------------ | ---------------------------------------------- | ------------------------------------------------------- |
 | 🪪 **WHOIS Data**        | ✔️ Basic lookup                                | ✔️ Structured, enriched, historical snapshots           |
-| 🌐 **DNS Records**       | ✔️ Basic A / NS / MX                           | ✔️ Full DNS set, clean summaries, added insights        |
-| 🔥 **Threat Checks**     | ❌ Often missing                                | ✔️ Integrated threat scoring engine                     |
+| 🌐 **DNS Records**       | ✔️ Basic A / NS / MX                           | ✔️ Complete: A, AAAA, MX, NS, TXT, CNAME, SOA, CAA, PTR |
+| 📧 **Email Security**    | ❌ Not included                                | ✔️ SPF, DKIM, DMARC, BIMI with scoring                  |
+| 🔒 **SSL/TLS Analysis**  | ❌ Not included                                | ✔️ Certificate validation, chain, security grading      |
+| 🛡️ **Security Headers**  | ❌ Not included                                | ✔️ HSTS, CSP, and 10+ header checks                    |
+| 🔥 **Threat Checks**     | ❌ Often missing                                | ✔️ 6+ threat intel sources (VT, Google, URLScan, OTX)  |
+| 🔗 **TLS Handshake**     | ❌ Not included                                | ✔️ Protocol inspection, cipher suite analysis           |
+| 🌐 **Connection Diagnostics** | ❌ Not included                            | ✔️ Network latency, routing, connectivity analysis      |
+| ↗️ **HTTP Redirects**    | ❌ Not included                                | ✔️ Full redirect chain mapping with loop detection      |
+| 🏗️ **HTML Structure**   | ❌ Not included                                | ✔️ DOM analysis, heading hierarchy, accessibility audit  |
+| 📦 **External Dependencies** | ❌ Not included                            | ✔️ Third-party resource inventory, supply chain analysis |
+| 🔧 **Technology Ecosystem** | ❌ Not included                            | ✔️ Framework, library, CMS, and analytics detection      |
+| 🕰️ **Historical Data**   | ❌ Limited/paid                                | ✔️ Wayback Machine + Passive DNS                        |
+| 🔗 **Related Sites Finder** | ❌ Not included                            | ✔️ URLScan archive (URLs + screenshots, fixed cost)     |
+| 📸 **Screenshot Previews** | ❌ Not included                             | ✔️ Live site preview (Microlink) in single scan results |
 | 🏷️ **Metadata**         | ❌ Rarely included                              | ✔️ Hosting info, categories, tech stack, tags           |
 | 📤 **Bulk Scanning**     | ❌ Limited / paid                               | ✔️ Fast, parallel, included                             |
 | 🎨 **UI & UX**           | ❌ Outdated, cluttered                          | ⭐ Modern, responsive, user‑friendly                     |
